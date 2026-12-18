@@ -151,6 +151,17 @@ if tomllib.loads(b)!=old:sys.exit(1)
     except (ValueError,RuntimeError,OSError):
         print('保留现有 Codex 主题或非标准配置。可在外观中导入 assets/apps/Codex-Moon.txt。')
 
+# New installations start with WeChat only. Reuse a previous integration only
+# when both managed entries are present, never based on installed applications.
+HI_ENTRIES={
+    '.config/omniwm/settings.luau':(
+        b'        -- @OPTIONAL_CHAT_RULE@',
+        b'        { bundleId = "com.electron.redcity", assignToWorkspace = "3" },'),
+    '.config/omniwm/shell/widgets/chat-badges/init.luau':(
+        b'        -- @OPTIONAL_CHAT_BADGE@',
+        b'        item(labels, "com.electron.redcity", "com.electron.redcity", "Hi"),'),
+}
+
 def prepare(home,prefix,args,inventory):
     files={}
     def old(rel):
@@ -165,6 +176,10 @@ def prepare(home,prefix,args,inventory):
             f=safe(PACK,name)
             files[(dest.relative_to(home)/name).as_posix()]=(f.read_bytes(),0o755 if name=='Install.command' else 0o600)
         return files
+    if not args.terminal_only:
+        if args.with_hi is None:
+            args.with_hi=all(line in old(rel).splitlines() for rel,(_,line) in HI_ENTRIES.items())
+        print('聊天角标与工作区  '+('微信、Hi' if args.with_hi else '微信'))
     for name in sorted(inventory):
         if not name.startswith('assets/config/'): continue
         rel='.config/'+name[len('assets/config/'):]
@@ -172,6 +187,11 @@ def prepare(home,prefix,args,inventory):
         blob=safe(PACK,name).read_bytes()
         if rel.endswith(('/theme.conf','/init.zsh')):
             blob=blob.replace(b'@PREFIX@',str(prefix).encode())
+        if rel in HI_ENTRIES:
+            marker,line=HI_ENTRIES[rel]
+            if blob.count(marker+b'\n')!=1:
+                raise RuntimeError('聊天组件模板无效  '+rel)
+            blob=blob.replace(marker+b'\n',line+b'\n' if args.with_hi else b'')
         if rel=='.config/omniwm/settings.luau':
             # Reuse IDs by workspace name. Never import another Mac's identifiers.
             previous=old(rel).decode()
@@ -351,6 +371,9 @@ def main():
     action.add_argument('--set-wallpaper',nargs=2,metavar=('屏幕标识','图片绝对路径'),help='只更换指定屏幕的壁纸并备份原路径')
     action.add_argument('--register-only',action='store_true',help='只注册 Codex Skill')
     ap.add_argument('--terminal-only',action='store_true',help='只配置 Kitty、Zsh、Starship 和 Yazi')
+    chat=ap.add_mutually_exclusive_group()
+    chat.add_argument('--with-hi',action='store_true',default=None,help='启用 Hi 未读角标和工作区 3 首窗规则（新装默认关闭）')
+    chat.add_argument('--no-hi',dest='with_hi',action='store_false',help='移除 Hi 角标和首窗规则，保留微信')
     themes=ap.add_mutually_exclusive_group()
     themes.add_argument('--no-app-themes',action='store_true',help='跳过应用配色')
     themes.add_argument('--codex-dark',action='store_true',help='额外启用 Codex 深色主题，默认保留原有外观')
@@ -360,6 +383,8 @@ def main():
     ap.add_argument('--no-launch',action='store_true',help='不启动 OmniWM')
     ap.add_argument('--sandbox',metavar='空测试目录',help='仅在隔离目录模拟文件部署，不触碰系统和应用')
     args=ap.parse_args()
+    if args.with_hi is not None and (args.terminal_only or args.register_only or args.restore or args.set_wallpaper):
+        ap.error('--with-hi 和 --no-hi 仅用于完整桌面预览、安装或验证')
     if os.geteuid()==0:raise RuntimeError('请不要使用 root 账户运行')
     # Only private files and backup directories need a restrictive mode.
     os.umask(0o022)
@@ -423,7 +448,7 @@ def main():
     if not applying:
         for rel in sorted({x[0] if not x[0].startswith('.config/omniwm/shell/') else '.config/omniwm/shell/…' for x in changes}): print('  '+rel)
         for x in prefs:print('  '+x['domain']+' '+x['key']+' → '+str(x['after']))
-        if desktop:print('仍需核对 OmniWM 权限、首次启动和微信、Hi 图标标记。')
+        if desktop:print('仍需核对 OmniWM 权限、首次启动和'+('微信、Hi' if args.with_hi else '微信')+'图标标记。')
         return int(args.verify and bool(changes or prefs or screens or missing or need_omz))
     if deps:
         if missing:packages(args.terminal_only,True)

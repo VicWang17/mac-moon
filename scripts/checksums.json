@@ -1,6 +1,6 @@
 {
   "Install.command": "05a9157b2e16fd5b6f23b1dde6f66b62811b0a10b42454da1b910b772c77181a",
-  "SKILL.md": "d8fcc70076f35be76a33840f2b1041aa70204517896360a6532f593e45bb0451",
+  "SKILL.md": "42a2433d44d56c9b412d8eec02ea7fb8d40b1fc2c1d2c6933a74ba40ed8ced78",
   "agents/openai.yaml": "9682d8e48bfe911af71f071c5f42cf9905f08b171964fbfdd63d305b15020016",
   "assets/apps/Codex-Moon.txt": "70c0e979280c767a298c45bd957ee5b85ae4d21cde6bee73bfee1ffc66f3727f",
   "assets/apps/appearance.toml": "954b31d1dc4a81e77da6222ef3ffd5c4f2f96ad0f7a75f4280bc7573d964cae2",
@@ -10,7 +10,7 @@
   "assets/archive/sketchybar/sketchybarrc": "fc1d906fda8c1ec563e87e86c6fde7823f2ac81d014d8345e761bb9bcddd2227",
   "assets/config/kitty/mac-moon/palette.conf": "8af22f846dbf76e29f517789a9c61f1a794ace94796f1855d3e477153e8017ae",
   "assets/config/kitty/mac-moon/theme.conf": "036f5e5597fc3cf397588ab9da986d9f42fb52fb9305861494fe71b061804d18",
-  "assets/config/omniwm/settings.luau": "d6616be430e465fb01881285cba8eda7d9c2695a658a8f5f62be289b6fc32f4d",
+  "assets/config/omniwm/settings.luau": "53dc1a2c97a296766b10befd3d5590cd520fb0bcee117f56b2e6e5ea3ea076fd",
   "assets/config/omniwm/shell/lake/lib/lake/attention.luau": "8bb3d7988352f8982254b84833cc364b04d808ad0809aa935b44a9188933e21d",
   "assets/config/omniwm/shell/lake/lib/lake/digits.luau": "1243a3cfcb58125f22db12635543a0f602f05f15e64b2f1adb6a722c95e5a89f",
   "assets/config/omniwm/shell/lake/lib/lake/holds.luau": "994e762e0a0e73f814cca3ac0c3f2c6d9544cd403d8ef0e282dc6432f03e0c6f",
@@ -119,7 +119,7 @@
   "assets/config/omniwm/shell/wayline/widgets/omniwm/settings.luau": "303e2682cbaa7b967ec2b39d29066404bf852c0fada91d1d271aa9748685a7db",
   "assets/config/omniwm/shell/wayline/widgets/workspaces/init.luau": "758386be0d1c0b5c34236b621e3757f793cd43772ec718e233246583a29e839e",
   "assets/config/omniwm/shell/wayline/widgets/workspaces/settings.luau": "c94892f168dcce7b294711a5ae051faf647ebafc3e68135c9837ed7a1d034ba9",
-  "assets/config/omniwm/shell/widgets/chat-badges/init.luau": "4d59d109682f5cb8f49da3d49942dabde6914ce5e0be16215e642d8fea163887",
+  "assets/config/omniwm/shell/widgets/chat-badges/init.luau": "da0eb1481a90e591b925919389df6368d92e3f5fbf235f0cf840519501e2440d",
   "assets/config/starship.toml": "79f781a72eb81e049be5220cf8188bf50c9c40ea5bc554e57d1c55e43b63e197",
   "assets/config/yazi/flavors/rose-pine-moon.yazi/flavor.toml": "ff3c0969b65124ab53aa1ec889f8b28aeaf32ee57db27611a259f9e179930367",
   "assets/config/yazi/flavors/rose-pine-moon.yazi/tmtheme.xml": "cff445c337a7d61b06684875c443011d1708fd9c6fe5835c4dd77c020c26c0e1",
@@ -131,7 +131,7 @@
   "assets/licenses/kitty-rose-pine.txt": "b2ec9e48689252be5807d35d80689bbc40481c54d1f228c94dde8ffad1bdc824",
   "assets/licenses/yazi-rose-pine.txt": "8f807f6c12ba9a17cc10d92f9ecac4c709795b6dff3f93543983e814dbec3d8b",
   "references/credits.md": "bf10b35e7b18d5bad90635883aa9a3eb08e5d7b39d2847a60fb6db5391fecd60",
-  "references/finish.md": "f17096c654a8f21881ac9cbe869182c831fcf9e39198c9d49b71d161c1bf1a16",
-  "scripts/setup.py": "758aac9d89e7ecffb4e88cc176e1d177da02545b0c5101f2f056b4049b17ea6e",
+  "references/finish.md": "f5934ec6e5b4f69a9c061efb1078e2a1e1bee4ba9c59676c5635fd43022ca649",
+  "scripts/setup.py": "c806270539a5ddb456df9575db38390a92e2c52a8a6e26d62ef3d651033a77b5",
   "scripts/wallpaper.swift": "fa252261458955d42b223b4edb9c87589df67655ece00836d23ff2b23accba1d"
 }

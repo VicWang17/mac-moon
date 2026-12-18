@@ -29,7 +29,7 @@ local settings: OmniWMSettings = {
         { bundleId = "com.tinyapp.TablePlus", assignToWorkspace = "2" },
         { bundleId = "", appNameSubstring = "Gemini", assignToWorkspace = "2" },
         { bundleId = "com.tencent.xinWeChat", assignToWorkspace = "3" },
-        { bundleId = "com.electron.redcity", assignToWorkspace = "3" },
+        -- @OPTIONAL_CHAT_RULE@
         { bundleId = "com.netease.163music", assignToWorkspace = "4" },
     },
     dwindle = { singleWindowFit = "fill", defaultSplitRatio = 1, useGlobalGaps = true },

@@ -31,6 +31,6 @@ function render(ctx)
     local labels = ctx.data.badges or {}
     return ui.row{ gap = 10,
         item(labels, "com.tencent.xinWeChat", "com.tencent.xinwechat", "微信"),
-        item(labels, "com.electron.redcity", "com.electron.redcity", "Hi"),
+        -- @OPTIONAL_CHAT_BADGE@
     }
 end
