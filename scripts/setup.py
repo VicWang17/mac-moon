@@ -162,6 +162,19 @@ HI_ENTRIES={
         b'        item(labels, "com.electron.redcity", "com.electron.redcity", "Hi"),'),
 }
 
+SHELL_DIR='.config/omniwm/shell/'
+BADGES=SHELL_DIR+'widgets/chat-badges/init.luau'
+# In the source template, the pixel variant is a Luau long comment.
+# Strip it and keep the following classic body, or substitute it for that body.
+BAR_SECTION=re.compile(rb'^ *--\[=\[@pixel\n(.*?)^ *@pixel\]=\]\n(.*?)^ *-- @end-bar@\n',re.M|re.S)
+
+def render_bar(blob,theme,with_hi):
+    blob=BAR_SECTION.sub(lambda m:m.group(1 if theme=='pixel' else 2),blob)
+    if b'@pixel' in blob or b'@end-bar@' in blob:
+        raise ValueError('顶栏模板标记不完整')
+    divider=b'        -- @OPTIONAL_CHAT_DIVIDER@\n'
+    return blob.replace(divider,b'        ui.box{ w = 1, h = 12, fill = "#756D83" },\n' if with_hi else b'')
+
 def prepare(home,prefix,args,inventory):
     files={}
     def old(rel):
@@ -177,14 +190,39 @@ def prepare(home,prefix,args,inventory):
             files[(dest.relative_to(home)/name).as_posix()]=(f.read_bytes(),0o755 if name=='Install.command' else 0o600)
         return files
     if not args.terminal_only:
+        if args.bar_only and not all(marker in old(SHELL_DIR+'shell.luau')
+                                     for marker in (b'profile = "wayline"',b'"chat-badges"',b'"lake"')):
+            raise RuntimeError('--bar-only 需要已安装的云阶 Wayline 顶栏，请先完整部署')
         if args.with_hi is None:
-            args.with_hi=all(line in old(rel).splitlines() for rel,(_,line) in HI_ENTRIES.items())
-        print('聊天角标与工作区  '+('微信、Hi' if args.with_hi else '微信'))
+            # Switching only the bar must not depend on or change any workspace rules.
+            args.with_hi=all(line in old(rel).splitlines() for rel,(_,line) in HI_ENTRIES.items()
+                             if not args.bar_only or rel==BADGES)
+        was_pixel=b'font = "Moon Arcade"' in old(SHELL_DIR+'wayline/lib/look.luau')
+        if args.bar_theme is None:
+            args.bar_theme='pixel' if was_pixel else 'classic'
+        print('顶栏主题  '+('Moon Arcade 像素' if args.bar_theme=='pixel' else 'Wayline 经典'))
+        # The font and Apple button have no classic counterpart. Only remove
+        # byte-identical packaged files, never someone else's widget or font.
+        for name in sorted(inventory):
+            if not name.startswith('assets/bar/pixel/'):continue
+            rel=SHELL_DIR+name[len('assets/bar/pixel/'):]
+            data=safe(PACK,name).read_bytes()
+            target=safe(home,rel)
+            if target.exists() and target.read_bytes()!=data:
+                if was_pixel or args.bar_theme=='pixel':
+                    raise RuntimeError('顶栏同名文件已自定义，请先合并  '+rel)
+                continue
+            files[rel]=(data if args.bar_theme=='pixel' else None,0o600)
+        print(('聊天角标  ' if args.bar_only else '聊天角标与工作区  ')+('微信、Hi' if args.with_hi else '微信'))
     for name in sorted(inventory):
         if not name.startswith('assets/config/'): continue
         rel='.config/'+name[len('assets/config/'):]
         if args.terminal_only and rel.startswith('.config/omniwm/'):continue
+        if args.bar_only and not rel.startswith(SHELL_DIR):continue
         blob=safe(PACK,name).read_bytes()
+        if rel.startswith(SHELL_DIR) and b'--[=[@pixel' in blob:
+            blob=render_bar(blob,args.bar_theme,args.with_hi)
+        elif args.bar_only:continue
         if rel.endswith(('/theme.conf','/init.zsh')):
             blob=blob.replace(b'@PREFIX@',str(prefix).encode())
         if rel in HI_ENTRIES:
@@ -200,7 +238,13 @@ def prepare(home,prefix,args,inventory):
             for i in range(1,10):
                 ident=found.get(str(i)) or str(uuid.uuid4()).upper()
                 blob=blob.replace(('@UUID%d@'%i).encode(),ident.encode())
+        if rel.startswith(SHELL_DIR) and rel.endswith('.luau'):
+            # Do not rewrite live widgets solely to strip trailing whitespace.
+            before=old(rel)
+            if before!=blob and re.sub(rb'[ \t]+(?=\n)',b'',before)==blob:
+                blob=before
         files[rel]=(blob,0o600)
+    if args.bar_only:return files
     if not args.terminal_only and not args.no_app_themes:
         app_themes(home,files,args)
     kitty='.config/kitty/kitty.conf'
@@ -257,7 +301,7 @@ def set_desktop(screen,path):
     run(['/usr/bin/swift',PACK/'scripts/wallpaper.swift','set',screen,path])
 def system_diff(home,args):
     prefs=[]; screens=[]
-    if args.terminal_only or args.register_only or args.sandbox:return prefs,screens
+    if args.bar_only or args.terminal_only or args.register_only or args.sandbox:return prefs,screens
     if not args.no_system:
         for domain,key,after in PREFS:
             before=pref(domain,key)
@@ -322,7 +366,10 @@ def choose_backup(home,target,sandbox):
     if target!='latest':
         if not re.fullmatch(r'\d{8}-\d{6}-[0-9a-f]{8}',target): raise ValueError('请传入备份编号')
         return safe(base,target)
-    for path in sorted(base.glob('*/manifest.json'),reverse=True):
+    # Several quick theme switches may share a timestamp. UUIDs are not ordered.
+    def backup_order(path):
+        return (path.parent.name[:15],path.parent.stat().st_birthtime)
+    for path in sorted(base.glob('*/manifest.json'),key=backup_order,reverse=True):
         item=json.loads(safe(base,path.relative_to(base)).read_text())
         if item['state']!='restored' and not item.get('register') and item.get('sandbox')==bool(sandbox):
             return path.parent
@@ -371,6 +418,8 @@ def main():
     action.add_argument('--set-wallpaper',nargs=2,metavar=('屏幕标识','图片绝对路径'),help='只更换指定屏幕的壁纸并备份原路径')
     action.add_argument('--register-only',action='store_true',help='只注册 Codex Skill')
     ap.add_argument('--terminal-only',action='store_true',help='只配置 Kitty、Zsh、Starship 和 Yazi')
+    ap.add_argument('--bar-theme',choices=('classic','pixel'),help='Wayline 经典或 Moon Arcade 像素顶栏，新装默认经典，升级保留当前选择')
+    ap.add_argument('--bar-only',action='store_true',help='仅切换或核对已安装的云阶顶栏，保留 Hi 状态')
     chat=ap.add_mutually_exclusive_group()
     chat.add_argument('--with-hi',action='store_true',default=None,help='启用 Hi 未读角标和工作区 3 首窗规则（新装默认关闭）')
     chat.add_argument('--no-hi',dest='with_hi',action='store_false',help='移除 Hi 角标和首窗规则，保留微信')
@@ -383,7 +432,11 @@ def main():
     ap.add_argument('--no-launch',action='store_true',help='不启动 OmniWM')
     ap.add_argument('--sandbox',metavar='空测试目录',help='仅在隔离目录模拟文件部署，不触碰系统和应用')
     args=ap.parse_args()
-    if args.with_hi is not None and (args.terminal_only or args.register_only or args.restore or args.set_wallpaper):
+    if (args.bar_theme or args.bar_only) and (args.terminal_only or args.register_only or args.restore or args.set_wallpaper):
+        ap.error('顶栏选项仅用于桌面预览、安装或验证')
+    if args.bar_only and args.codex_dark:
+        ap.error('--bar-only 不调整应用配色')
+    if args.with_hi is not None and (args.bar_only or args.terminal_only or args.register_only or args.restore or args.set_wallpaper):
         ap.error('--with-hi 和 --no-hi 仅用于完整桌面预览、安装或验证')
     if os.geteuid()==0:raise RuntimeError('请不要使用 root 账户运行')
     # Only private files and backup directories need a restrictive mode.
@@ -411,19 +464,20 @@ def main():
         apply_changes(home,[],[],rows,args)
         return 0
     applying=args.apply or args.register_only
-    deps=not (args.no_deps or args.sandbox or args.register_only)
-    desktop=not(args.terminal_only or args.register_only or args.sandbox)
+    deps=not (args.bar_only or args.no_deps or args.sandbox or args.register_only)
+    desktop=not(args.bar_only or args.terminal_only or args.register_only or args.sandbox)
     if desktop and not machine_ok():
         raise RuntimeError('完整桌面需要 Apple Silicon 和 macOS 26 或以上。可改用 --apply --terminal-only。')
     if desktop and sp.run(['/usr/bin/pgrep','-x','sketchybar'],stdout=sp.DEVNULL).returncode==0:
         print('注意，SketchyBar 正在运行，会和 Wayline 重叠。请确认后再停止旧状态栏。')
-    brew=find_brew() if not args.sandbox else None
+    brew=find_brew() if not (args.sandbox or args.bar_only) else None
     prefix=Path(read([brew,'--prefix'])) if brew else Path('/opt/homebrew')
     if not re.fullmatch(r'/[A-Za-z0-9_./-]+',str(prefix)):raise RuntimeError('请检查 Homebrew 安装路径')
     if not args.sandbox and not args.register_only:
         for key,expected in [('ZDOTDIR',home),('XDG_CONFIG_HOME',home/'.config'),
                              ('KITTY_CONFIG_DIRECTORY',home/'.config/kitty'),
                              ('YAZI_CONFIG_HOME',home/'.config/yazi'),('STARSHIP_CONFIG',home/'.config/starship.toml')]:
+            if args.bar_only and key!="XDG_CONFIG_HOME":continue
             if os.environ.get(key) and Path(os.environ[key]).expanduser().resolve()!=expected.resolve():
                 print('检测到自定义路径  '+key+'，应先将对应模块与原配置合并。')
                 if applying:raise RuntimeError('为保护自定义配置，未写入任何文件。')
@@ -446,7 +500,7 @@ def main():
     print('待安装软件  '+('、'.join(missing+(['Oh My Zsh'] if need_omz else [])) or '无'))
     print('待更新  %d 个文件，%d 项系统偏好，%d 块屏幕的壁纸'%(len(changes),len(prefs),len(screens)))
     if not applying:
-        for rel in sorted({x[0] if not x[0].startswith('.config/omniwm/shell/') else '.config/omniwm/shell/…' for x in changes}): print('  '+rel)
+        for rel in sorted({x[0] if args.bar_only or not x[0].startswith(SHELL_DIR) else '.config/omniwm/shell/…' for x in changes}): print('  '+rel)
         for x in prefs:print('  '+x['domain']+' '+x['key']+' → '+str(x['after']))
         if desktop:print('仍需核对 OmniWM 权限、首次启动和'+('微信、Hi' if args.with_hi else '微信')+'图标标记。')
         return int(args.verify and bool(changes or prefs or screens or missing or need_omz))
@@ -461,6 +515,9 @@ def main():
     apply_changes(home,changes,prefs,screens,args)
     if args.register_only:
         print('Skill 已就位，可在新会话中使用 $mac-moon。')
+        return 0
+    if args.bar_only:
+        print('顶栏配置已就位。若未自动刷新，请重新打开 OmniWM。可用 --restore 恢复。')
         return 0
     if desktop:
         if not args.no_launch and not args.no_deps:

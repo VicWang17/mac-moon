@@ -1,11 +1,17 @@
 ---
 name: mac-moon
-description: 在 Mac 上安装、迁移、检查或回滚“云阶”Rosé Pine Moon 桌面组合。适用于复刻这套 Kitty、Yazi、Zsh、OmniWM Niri、Wayline 半透明顶栏、应用首窗分配、VS Code 配色和可选 Codex 深色主题、工作区、Lake 灵动岛、微信角标和可选的 Hi 集成、触控板手势，以及可选的壁纸扁平化和主题壁纸生成。单独询问某个工具时不要自动安装整套桌面。
+description: 在 Mac 上安装、迁移、检查或回滚“云阶”Rosé Pine Moon 桌面组合。适用于复刻这套 Kitty、Yazi、Zsh、OmniWM Niri、Wayline 经典或 Moon Arcade 像素顶栏、应用首窗分配、VS Code 配色和可选 Codex 深色主题、工作区、Lake 灵动岛、微信角标和可选的 Hi 集成、触控板手势，以及可选的壁纸扁平化和主题壁纸生成。单独询问某个工具时不要自动安装整套桌面。
 ---
 
 # 云阶桌面
 
 用这个目录中的脚本和资源恢复桌面。用户只要求检查或解释时，使用只读检查。用户明确要求部署时，在当前登录的普通用户会话完成下列流程。对用户指定的保留项使用相应选项，报告任何实际未完成的步骤。
+
+## 顶栏主题（可选）
+
+- 新装默认使用 Wayline 经典半透明顶栏。用户喜欢「像素风」「深夜街角」或 Moon Arcade 时，在 `--plan`、`--apply` 和 `--verify` 中都加 `--bar-theme pixel`。切回经典用 `--bar-theme classic`。升级时省略主题会沿用已有选择。完整部署时可独立选择 Hi。
+- 已装云阶、只想换顶栏时，运行 `/bin/bash Install.command --plan --bar-only --bar-theme pixel`，核对列出的文件，再把 `--plan` 依次换成 `--apply`、`--verify`。仅检查时只用 `--verify --bar-only`。切换会备份并替换主题涉及的顶栏文件，先检查本地自定义内容。若已有同名自定义字体或 Apple 按钮，保留原件并合并。
+- 只换顶栏时跳过完整迁移、壁纸和权限流程，不附加 Hi 参数。保留现有聊天角标、应用分配和手势。字体仅由 Wayline 加载。按[验收标准](references/finish.md#验收标准)核对两侧顶栏、工作区及音乐岛。
 
 ## Hi 集成（可选）
 

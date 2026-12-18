@@ -287,6 +287,28 @@ local function batteryChip(ctx, state, details)
     local radius = math.floor(size * 0.24)
     local hue = state.low and "red" or (state.charging and "green" or "yellow")
     local mode = details and state.mode or "beside"
+    --[=[@pixel
+    if details and not style.vertical and mode == "beside" then
+        local ink = if state.low then "#F2868C" elseif state.charging then "#9EDCCD" else "#FFD087"
+        local charge = math.clamp(math.ceil(state.level / 20), 0, 5)
+        local bars = { gap = 1, h = 8 }
+        for i = 1,5 do
+            bars[i] = ui.box{ w = 2, h = 6, fill = if i <= charge then ink else "foreground/0.18" }
+        end
+        local cell = ui.stack{ w = 20, h = 12, border = ink, borderWidth = 1.5, radius = 2, ui.row(bars) }
+        local row = { h = 32, gap = 0, fill = "#211F2EED", border = "#98899A75", borderWidth = 1, radius = 7, hover = "foreground/0.10",
+            ui.box{ w = 10, h = 1 }, cell, ui.box{ w = 1, h = 1 }, ui.box{ w = 2, h = 5, fill = ink } }
+        if state.charging or state.plugged then
+            row[#row+1] = ui.text{ font = "Moon Arcade", text = "", size = 16, color = ink }
+        else
+            row[#row+1] = ui.box{ w = 6, h = 1 }
+        end
+        row[#row+1] = ui.text{ text = state.percent, font = "Moon Arcade", size = 16, color = ink }
+        row[#row+1] = ui.box{ w = 10, h = 1 }
+        return ui.row(row)
+    end
+    @pixel]=]
+    -- @end-bar@
     local glyph
     if mode == "inside" then
         local cell = require("./battery").cell(state, 25 * scale, 13 * scale, state.text)
@@ -593,6 +615,19 @@ local CALENDAR_CARD = CALENDAR_INNER - 20
 
 local function clockBar(ctx, m)
     local style = ctx.data.bar.style
+    --[=[@pixel
+    if not style.vertical and not m.showDate and not m.showIcon then
+        return ui.row{ h = 32, gap = 0, ui.row{ h = 32, gap = 0, fill = "#211F2EED", border = "#98899A75", borderWidth = 1, radius = 7, hover = "foreground/0.10",
+            ui.box{ w = 9, h = 1 },
+            ui.text{ text = "", font = "Moon Arcade", size = 24, color = "#FFCE82" },
+            ui.box{ w = 6, h = 1 },
+            ui.text{ text = m.time, font = "Moon Arcade", size = 16, color = "#F6E9D7" },
+            ui.box{ w = 10, h = 1 } },
+            -- Leave the system privacy indicator outside the clock.
+            ui.box{ w = 22, h = 1 } }
+    end
+    @pixel]=]
+    -- @end-bar@
     local scale = style.height / 40
     local size = 32 * scale
     local radius = math.floor(size * 0.24)
@@ -930,9 +965,14 @@ return require("./skin")({
     size = { text = 14, icon = 24, slot = 28 },
     primaryButton = { w = 40, h = 40, radius = 20, fill = "accent", color = "accentForeground" },
     controlCenterBar = function(ctx, m)
+        --[=[@pixel
+        return ui.stack{ w = 36, h = 32, fill = "#211F2EED", border = "#98899A75", borderWidth = 1, radius = 7, hover = "foreground/0.10",
+            ui.text{ text = "", font = "Moon Arcade", size = 24, color = "#E4D4F5" } }
+        @pixel]=]
         local size = 32 * ctx.data.bar.style.height / 40
         return ui.stack{ w = size, h = size, radius = 8, hover = "foreground/0.08",
             ui.symbol{ name = m.symbol, size = size * 0.54, weight = "semibold", color = "accent" } }
+        -- @end-bar@
     end,
     controlCenterPanel = function(ctx, props)
         props.w -= 4

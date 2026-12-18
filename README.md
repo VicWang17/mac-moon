@@ -22,6 +22,21 @@
 
 首次使用时，按提示完成系统授权。默认保留 Codex 原有外观。
 
+## 可选像素顶栏
+
+首次安装默认使用 Wayline 经典半透明顶栏。喜欢像素风，可以对 Codex 说「用 $mac-moon 安装 Moon Arcade 像素顶栏」。它使用深紫色悬浮面板、暖黄色高亮和像素数字，保留应用原图标、工作区切换、未读角标和刘海音乐控制。
+
+完整安装时加 `--bar-theme pixel`，可同时加 `--with-hi`。以后更新会沿用已选主题。像素字体随包提供，仅顶栏使用。
+
+已装云阶时，可以单独换顶栏，保留终端、手势、应用分配和 Hi 设置。
+
+```bash
+# 换成像素风
+/bin/bash Install.command --apply --bar-only --bar-theme pixel
+# 切回经典
+/bin/bash Install.command --apply --bar-only --bar-theme classic
+```
+
 ## 恢复
 
 在仓库目录中运行 `/bin/bash Install.command --restore`，还原最近一次桌面配置。已安装的软件和系统授权会保留。

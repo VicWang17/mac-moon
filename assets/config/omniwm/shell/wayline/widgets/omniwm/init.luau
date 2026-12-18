@@ -35,8 +35,16 @@ function render(ctx: Context)
             or "Window manager controls" }
     local button
     if frame then
+        --[=[@pixel
+        frame.w, frame.h, size = 35, 32, 32
+        frame.radius, frame.borderWidth, frame.border = 7, 1, "#98899A75"
+        frame.fill = if locked then "#684451FC" else "#211F2EED"
+        frame[1] = if locked then ui.symbol(glyph) else ui.text{ font = "Moon Arcade",
+            size = 24, text = "", color = glyph.color }
+        @pixel]=]
         if not locked then frame.fill = nil end
         frame[1] = ui.symbol(glyph)
+        -- @end-bar@
         if mark then
             local line = { pad = (size - glyph.size) / 2, gap = 5 * look.scale(ctx), center = true, frame[1], mark }
             if style.vertical then

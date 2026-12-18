@@ -12,7 +12,11 @@ return {
                 windowLevel = "floating", reserveLayoutSpace = true, hideEmptyWorkspaces = false,
                 showLabels = true, showItemBackgrounds = true, showAccentHighlights = true,
                 hideInNativeFullscreen = true, deduplicateAppIcons = true, barFill = "surface",
+                --[=[@pixel
+                transparentBackground = true, backgroundOpacity = 1,
+                @pixel]=]
                 transparentBackground = false, backgroundOpacity = 0.78,
+                -- @end-bar@
             },
             widgets = {
                 workspaces = { indicator = "underline", compact = false, occupiedBackground = false },

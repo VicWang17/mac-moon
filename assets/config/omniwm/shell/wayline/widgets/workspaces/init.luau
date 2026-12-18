@@ -54,20 +54,36 @@ function render(ctx)
             groups[#groups+1] = { ws = ws, shown = 0 }
         end
     end
+    --[=[@pixel
+    local available = bar.workspacesRoom or 575
+    local notched = (bar.style and bar.style.notchWidth or 0) > 0
+    local room = if notched or available < 700 then math.max(0, math.min(472, available - 104))
+        else math.min(670, available - 14)
+    @pixel]=]
     -- The host deducts the hardware notch but not the music controls beside it.
     local available = bar.workspacesRoom or 575
     local notch = (bar.style and bar.style.notchWidth or 0) > 0
     local room = if notch or available < 700 then math.max(0, math.min(476, available - 99))
         else math.min(680, available)
+    -- @end-bar@
     local base, slot = measure(groups, room)
+    --[=[@pixel
+    local strip = { h = 32, gap = 0, scroll = true, fill = "#211F2EED", border = "#98899A75", borderWidth = 1, radius = 7, ui.box{ w = 5, h = 1 } }
+    @pixel]=]
     local strip = { h = 34, gap = 0, scroll = true }
+    -- @end-bar@
     for i, g in ipairs(groups) do
         local ws, k = g.ws, g.shown
         local occupied = #ws.windows > 0
         local cellWidth = base + k * slot
+        --[=[@pixel
+        local number = ui.text{ text = ws.name, font = "Moon Arcade", size = 16,
+            color = if ws.focused then "#FFD083" elseif occupied then "#ECE1D5" else "#9993AC" }
+        @pixel]=]
         local number = ui.text{ text = ws.name, size = if occupied or ws.focused then 14 else 13,
             weight = if ws.focused then "bold" else "semibold", style = "mono",
             color = if ws.focused then "accent" elseif occupied then "foreground" else "mutedForeground/0.78" }
+        -- @end-bar@
         local row = { gap = 0, h = 30, ui.stack{ w = if k > 0 then 17 else base, h = 30, number } }
         local overflow = #ws.windows - k
         local focused = nil
@@ -79,14 +95,22 @@ function render(ctx)
             row[#row+1] = appIcon(item, slot)
         end
         local cell = {
+            --[=[@pixel
+            key = ws.id, w = cellWidth, h = 30, radius = 4, hover = "foreground/0.07", hoverAnimate = 0.12,
+            @pixel]=]
             key = ws.id, w = cellWidth, h = 34, radius = 7, hover = "foreground/0.07", hoverAnimate = 0.12,
+            -- @end-bar@
             target = "workspace " .. ws.id, onClick = "switch-workspace " .. ws.id, menu = true, drop = true,
             help = "工作区 " .. ws.name .. (if overflow > 0 then "  ·  另有 " .. tostring(overflow) .. " 个应用" else ""),
             ui.row(row),
         }
         if ws.focused or (bar.drag and table.find(bar.drag.workspaces, ws.id)) then
             cell[#cell+1] = ui.box{ align = "bottom", dy = -1, w = math.max(16, cellWidth - 14),
+                --[=[@pixel
+                h = 2, radius = 0, fill = "#FFD083" }
+                @pixel]=]
                 h = 2.5, radius = 1.25, fill = "accent" }
+                -- @end-bar@
         end
         if overflow > 0 then
             cell[#cell+1] = ui.box{ align = "trailing", dx = -1, w = 3, h = 3, radius = 1.5, fill = "secondaryForeground" }
@@ -95,6 +119,10 @@ function render(ctx)
         end
         strip[#strip+1] = ui.stack(cell)
     end
+    --[=[@pixel
+    strip[#strip+1] = ui.box{ w = 5, h = 1 }
+    @pixel]=]
+    -- @end-bar@
     return ui.row(strip)
 end
 
