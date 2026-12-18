@@ -15,7 +15,8 @@ PREFS = [('com.apple.dock','autohide',True), ('-g','_HIHideMenuBar',True),
 for domain in TRACKPADS:
     for fingers,axis,value in [('Three','Horiz',0),('Four','Horiz',0),('Three','Vert',0),('Four','Vert',2)]:
         PREFS.append((domain, 'Trackpad'+fingers+'Finger'+axis+'SwipeGesture',value))
-WALL = 'Pictures/MacMoon/cloud-steps.png'
+LEGACY_WALL = 'Pictures/MacMoon/cloud-steps.png'  # Only for restoring pre-v3 backups.
+LEGACY_SHA = 'df62c406e62db7e182f774321fe3272c4adbab445f0075ada219fd3544bd1ac0'
 TRAIL = 'Library/Application Support/MacMoon/backups'
 START, END = '# >>> mac-moon >>>', '# <<< mac-moon <<<'
 OMZFLAG = '.config/zsh/mac-moon/enable-omz'
@@ -199,8 +200,6 @@ def prepare(home,prefix,args,inventory):
             shell=shell.replace(legacy,START.encode()+b'\n'+END.encode())
         else:raise RuntimeError('原有 Rosé Pine Shell 片段已自定义，请先检查，避免重复初始化')
     files['.zshrc']=(marked(shell,'[[ -r "$HOME/.config/zsh/mac-moon/init.zsh" ]] && source "$HOME/.config/zsh/mac-moon/init.zsh"'),0o600)
-    if not args.terminal_only and not args.no_wallpaper:
-        files[WALL]=((ASSETS/'cloud-steps.png').read_bytes(),0o600)
     return files
 def check_zsh(data):
     run(['/bin/zsh','-fn'],input=data)
@@ -243,10 +242,6 @@ def system_diff(home,args):
         for domain,key,after in PREFS:
             before=pref(domain,key)
             if before!=after:prefs.append({'domain':domain,'key':key,'before':before,'after':after})
-    if not args.no_wallpaper:
-        path=str(home/WALL)
-        for screen,before in desktops().items():
-            if before!=path:screens.append({'screen':screen,'before':before,'after':path})
     return prefs,screens
 
 def refresh_dock(prefs):
@@ -281,7 +276,7 @@ def restore(home,folder,sandbox):
         refresh_dock(report['prefs'])
     for item in reversed(report['files']):
         rel=item['path']
-        if rel==WALL and blocked:blocked.append(rel);continue
+        if rel==LEGACY_WALL and blocked:blocked.append(rel);continue
         try:
             p=safe(home,rel)
             current=sign(p.read_bytes() if p.exists() else None)
@@ -330,6 +325,9 @@ def apply_changes(home,changes,prefs,screens,args):
         for rel,b,a,mode in changes:
             p=safe(home,rel)
             if (p.read_bytes() if p.exists() else None)!=b:raise RuntimeError('目标已在安装过程中变动  '+rel)
+            if a is None:
+                p.unlink()
+                continue
             write(p,a,mode)
             if p.read_bytes()!=a:raise RuntimeError('写入校验失败  '+rel)
         for row in prefs:
@@ -350,12 +348,13 @@ def main():
     action.add_argument('--apply',action='store_true',help='安装依赖、备份并部署')
     action.add_argument('--verify',action='store_true',help='只读核对，存在差异时退出码为 1')
     action.add_argument('--restore',nargs='?',const='latest',metavar='备份编号',help='恢复指定或最近一次桌面备份')
+    action.add_argument('--set-wallpaper',nargs=2,metavar=('屏幕标识','图片绝对路径'),help='只更换指定屏幕的壁纸并备份原路径')
     action.add_argument('--register-only',action='store_true',help='只注册 Codex Skill')
     ap.add_argument('--terminal-only',action='store_true',help='只配置 Kitty、Zsh、Starship 和 Yazi')
     themes=ap.add_mutually_exclusive_group()
     themes.add_argument('--no-app-themes',action='store_true',help='跳过应用配色')
     themes.add_argument('--codex-dark',action='store_true',help='额外启用 Codex 深色主题，默认保留原有外观')
-    ap.add_argument('--no-wallpaper',action='store_true',help='保留现有壁纸')
+    ap.add_argument('--no-wallpaper',action='store_true',help='兼容旧版，默认已保留现有壁纸')
     ap.add_argument('--no-system',action='store_true',help='不改 Dock、原生菜单栏和触控板')
     ap.add_argument('--no-deps',action='store_true',help='仅部署文件，不安装软件')
     ap.add_argument('--no-launch',action='store_true',help='不启动 OmniWM')
@@ -372,6 +371,20 @@ def main():
     else: home=Path.home().resolve()
     if args.restore:return restore(home,choose_backup(home,args.restore,args.sandbox),args.sandbox)
     inventory=validate_pack()
+    if args.set_wallpaper:
+        if args.no_wallpaper or args.sandbox or args.terminal_only or args.no_system:
+            ap.error('当前选项不允许修改壁纸')
+        screen,filename=args.set_wallpaper
+        image=Path(filename).expanduser()
+        if not image.is_absolute() or not image.is_file():
+            raise ValueError('请指定已有图片的绝对路径')
+        before=desktops().get(screen)
+        if not before or not Path(before).is_file():
+            raise ValueError('无法确认目标屏幕或原壁纸，未更改')
+        after=str(image.resolve())
+        rows=[] if before==after else [dict(screen=screen,before=before,after=after)]
+        apply_changes(home,[],[],rows,args)
+        return 0
     applying=args.apply or args.register_only
     deps=not (args.no_deps or args.sandbox or args.register_only)
     desktop=not(args.terminal_only or args.register_only or args.sandbox)
@@ -391,6 +404,16 @@ def main():
                 if applying:raise RuntimeError('为保护自定义配置，未写入任何文件。')
     files=prepare(home,prefix,args,inventory)
     changes=diff(home,files)
+    if args.register_only and files:
+        # Only retire the exact old packaged image, never a user's desktop copy.
+        marker=next(k for k in files if k.endswith('/scripts/checksums.json'))
+        rel=str(Path(marker).parents[1]/'assets/cloud-steps.png')
+        old=safe(home,rel)
+        if old.is_file():
+            data=old.read_bytes()
+            if sign(data)!=LEGACY_SHA:
+                raise RuntimeError('旧版 Skill 内的壁纸已被修改，请先将自定义图片移到包外保留。')
+            changes.append((rel,data,None,stat.S_IMODE(old.stat().st_mode)))
     prefs,screens=system_diff(home,args)
     need_omz=deps and OMZFLAG in files and not (home/'.oh-my-zsh/oh-my-zsh.sh').is_file()
     if need_omz and (home/'.oh-my-zsh').exists():raise RuntimeError('现有 .oh-my-zsh 不完整，请先核对')

@@ -28,7 +28,8 @@ if args[1] == "read" {
 } else if args[1] == "set", args.count == 4 {
     let key = args[2], path = args[3]
     guard let s = screens.first(where: { screenKey($0) == key }),
-          FileManager.default.fileExists(atPath:path) else { exit(5) }
+          FileManager.default.fileExists(atPath:path),
+          NSImage(contentsOfFile:path)?.isValid == true else { exit(5) }
     try desktop.setDesktopImageURL(URL(fileURLWithPath:path), for:s,
                                   options:desktop.desktopImageOptions(for:s) ?? [:])
     for _ in 0..<15 {
