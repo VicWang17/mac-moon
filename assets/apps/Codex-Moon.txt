@@ -1,0 +1,1 @@
+codex-theme-v1:{"codeThemeId":"rose-pine","theme":{"accent":"#F6C177","contrast":60,"fonts":{"code":"JetBrainsMono Nerd Font Mono","ui":""},"ink":"#E0DEF4","opaqueWindows":false,"semanticColors":{"diffAdded":"#9CCFD8","diffRemoved":"#EB6F92","skill":"#C4A7E7"},"surface":"#232136"},"variant":"dark"}

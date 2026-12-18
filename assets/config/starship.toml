@@ -1,0 +1,48 @@
+# Rosé Pine Moon
+format = "$directory$git_branch$git_status$python$nodejs$cmd_duration$line_break$character"
+add_newline = true
+command_timeout = 850
+palette = "moon"
+
+[palettes.moon]
+iris = "#c4a7e7"
+gold = "#f6c177"
+rose = "#ea9a97"
+love = "#eb6f92"
+foam = "#9ccfd8"
+subtle = "#b3afd0"
+
+[directory]
+style = "bold iris"
+format = "[󰉋  $path]($style)[$read_only]($read_only_style) "
+read_only = " "
+truncation_length = 4
+truncation_symbol = "…/"
+truncate_to_repo = false
+
+[git_branch]
+symbol = " "
+format = "[$symbol$branch]($style) "
+style = "gold"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "rose"
+
+[python]
+format = '[ ${version}( · $virtualenv)]($style) '
+style = "foam"
+
+[nodejs]
+format = "[ $version]($style) "
+style = "foam"
+
+[cmd_duration]
+min_time = 2000
+format = "[󰔛 $duration]($style) "
+style = "subtle"
+
+[character]
+success_symbol = "[❯](bold gold)"
+error_symbol = "[❯](bold love)"
+vimcmd_symbol = "[❮](bold iris)"

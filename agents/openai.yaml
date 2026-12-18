@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mac 云阶桌面"
+  short_description: "迁移或恢复 Rosé Pine Moon 桌面、终端、手势和状态栏"
+  default_prompt: "使用 $mac-moon 将这台 Mac 配置成云阶桌面，先备份，再安装并核对效果。"

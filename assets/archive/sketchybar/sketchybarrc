@@ -1,0 +1,35 @@
+#!/bin/bash
+# Rosé Pine Moon • two quiet groups of controls, with room for Lake.
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+p="$HOME/.config/sketchybar/plugins"
+base=0xee232136
+text=0xffe0def4
+iris=0xffc4a7e7
+gold=0xfff6c177
+foam=0xff9ccfd8
+rose=0xffea9a97
+sketchybar --bar position=top display=all height=34 y_offset=1 color=0x00000000 \
+  padding_left=9 padding_right=9 topmost=window sticky=on notch_width=230 shadow=off \
+  --default padding_left=3 padding_right=3 \
+  icon.font="JetBrainsMono Nerd Font:Bold:15.0" label.font="SF Pro Text:Semibold:12.0" \
+  icon.color="$iris" label.color="$text" icon.padding_left=11 icon.padding_right=5 \
+  label.padding_left=2 label.padding_right=12 \
+  background.drawing=on background.height=26 background.corner_radius=13 \
+  background.color="$base" background.border_width=1 background.border_color=0x4456526e \
+  --add item moon left --set moon icon="" icon.padding_right=11 label.drawing=off \
+  icon.color=0xff232136 background.color="$gold" click_script="open -a 'Mission Control'" \
+  --add item terminal left --set terminal icon="" label="Kitty" icon.color="$foam" \
+  click_script="open -a kitty" \
+  --add item files left --set files icon="󰉋" label="Yazi" icon.color="$rose" \
+  click_script="$p/files.sh" \
+  --add item current left --set current icon="󰘔" label="Finder" label.max_chars=22 \
+  script="$p/update.sh" --subscribe current front_app_switched \
+  --add item clock right --set clock icon="" icon.color="$gold" update_freq=10 \
+  script="$p/update.sh" click_script="open -a Calendar" --subscribe clock system_woke \
+  --add item battery right --set battery icon="" icon.color="$foam" update_freq=90 \
+  script="$p/update.sh" click_script="open 'x-apple.systempreferences:com.apple.Battery-Settings.extension'" \
+  --subscribe battery power_source_change system_woke \
+  --add item sound right --set sound icon="󰕾" icon.color="$iris" script="$p/update.sh" \
+  click_script="open 'x-apple.systempreferences:com.apple.Sound-Settings.extension'" \
+  --subscribe sound volume_change
+sketchybar --update

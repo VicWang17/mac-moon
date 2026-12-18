@@ -1,0 +1,9 @@
+[flavor]
+dark = "rose-pine-moon"
+light = "rose-pine-moon"
+
+[app]
+overall = { bg = "reset" }
+
+[status]
+overall = { bg = "reset" }
