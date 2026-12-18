@@ -18,7 +18,7 @@ local settings: OmniWMSettings = {
     niri = { defaultContainerPrimarySpan = 0.65, edgePeekPercent = 3, centerFocusedColumn = "onOverflow" },
     quakeTerminal = {
         enabled = true, provider = "kitty",
-        kitty = { opacity = 0.82, autoHide = true, placement = { position = "top", widthPercent = 90, heightPercent = 48 } },
+        kitty = { opacity = 1.0, autoHide = true, placement = { position = "top", widthPercent = 90, heightPercent = 48 } },
     },
     -- Initial destinations only, so additional windows can stay where opened.
     appRules = {
@@ -32,7 +32,7 @@ local settings: OmniWMSettings = {
         -- @OPTIONAL_CHAT_RULE@
         { bundleId = "com.netease.163music", assignToWorkspace = "4" },
     },
-    dwindle = { singleWindowFit = "fill", defaultSplitRatio = 1, useGlobalGaps = true },
+    dwindle = { singleWindowFit = "1280x1080", defaultSplitRatio = 1, useGlobalGaps = true },
     borders = {
         enabled = true, width = 1.5, color = iris,
         inactiveWindowDimming = { enabled = true, direction = "dark", strength = 0.15 },
@@ -46,7 +46,7 @@ local settings: OmniWMSettings = {
     workspaces = {
         {
             id = "@UUID1@",
-            layoutType = "default",
+            layoutType = "dwindle",
             monitorAssignment = {
                 type = "main",
             },

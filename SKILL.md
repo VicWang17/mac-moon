@@ -1,6 +1,6 @@
 ---
 name: mac-moon
-description: 在 Mac 上安装、迁移、检查或回滚“云阶”Rosé Pine Moon 桌面组合。适用于复刻这套 Kitty、Yazi、Zsh、OmniWM Niri、Wayline 经典或 Moon Arcade 像素顶栏、应用首窗分配、VS Code 配色和可选 Codex 深色主题、工作区、Lake 灵动岛、微信角标和可选的 Hi 集成、触控板手势，以及可选的壁纸扁平化和主题壁纸生成。单独询问某个工具时不要自动安装整套桌面。
+description: 在 Mac 上安装、迁移、检查或回滚“云阶”Rosé Pine Moon 桌面组合。适用于复刻这套 Kitty、Yazi、Zsh、OmniWM 的 Dwindle 和 Niri 布局、Wayline 经典或 Moon Arcade 像素顶栏、应用首窗分配、VS Code 配色和可选 Codex 深色主题、工作区、Lake 灵动岛、微信角标和可选的 Hi 集成、触控板手势，以及可选的壁纸扁平化和主题壁纸生成。单独询问某个工具时不要自动安装整套桌面。
 ---
 
 # 云阶桌面

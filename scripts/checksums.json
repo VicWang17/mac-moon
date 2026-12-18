@@ -1,6 +1,6 @@
 {
   "Install.command": "05a9157b2e16fd5b6f23b1dde6f66b62811b0a10b42454da1b910b772c77181a",
-  "SKILL.md": "b0cf02ed46c27af74d27c005c665984200ba98712fd47d63cd2646915668d218",
+  "SKILL.md": "a5a79456fb33372b2512bca27c44a3944b86233dcc80ffc0123f6118f742bfc3",
   "agents/openai.yaml": "9682d8e48bfe911af71f071c5f42cf9905f08b171964fbfdd63d305b15020016",
   "assets/apps/Codex-Moon.txt": "70c0e979280c767a298c45bd957ee5b85ae4d21cde6bee73bfee1ffc66f3727f",
   "assets/apps/appearance.toml": "954b31d1dc4a81e77da6222ef3ffd5c4f2f96ad0f7a75f4280bc7573d964cae2",
@@ -11,8 +11,8 @@
   "assets/bar/pixel/wayline/fonts/MoonArcade-Regular.ttf": "fcd43114f01b08855ffb1810870dea45a92afb911c4081dbdd6869e2dcbe6774",
   "assets/bar/pixel/wayline/widgets/apple-menu/init.luau": "50ef50df50eb31abed8f2c6ce3e0b6a14124b219701bf6448d8eb599607069ff",
   "assets/config/kitty/mac-moon/palette.conf": "8af22f846dbf76e29f517789a9c61f1a794ace94796f1855d3e477153e8017ae",
-  "assets/config/kitty/mac-moon/theme.conf": "036f5e5597fc3cf397588ab9da986d9f42fb52fb9305861494fe71b061804d18",
-  "assets/config/omniwm/settings.luau": "53dc1a2c97a296766b10befd3d5590cd520fb0bcee117f56b2e6e5ea3ea076fd",
+  "assets/config/kitty/mac-moon/theme.conf": "2f837530f488d90df8ebcd1b00fb70c57713a5323f7ce059e103c859430fcf9e",
+  "assets/config/omniwm/settings.luau": "9332e541e6c528dcac5fc3493f454036be90f58c5f522e20db3bbec06a3df343",
   "assets/config/omniwm/shell/lake/lib/lake/attention.luau": "8bb3d7988352f8982254b84833cc364b04d808ad0809aa935b44a9188933e21d",
   "assets/config/omniwm/shell/lake/lib/lake/digits.luau": "1243a3cfcb58125f22db12635543a0f602f05f15e64b2f1adb6a722c95e5a89f",
   "assets/config/omniwm/shell/lake/lib/lake/holds.luau": "994e762e0a0e73f814cca3ac0c3f2c6d9544cd403d8ef0e282dc6432f03e0c6f",
@@ -133,7 +133,7 @@
   "assets/licenses/kitty-rose-pine.txt": "b2ec9e48689252be5807d35d80689bbc40481c54d1f228c94dde8ffad1bdc824",
   "assets/licenses/yazi-rose-pine.txt": "8f807f6c12ba9a17cc10d92f9ecac4c709795b6dff3f93543983e814dbec3d8b",
   "references/credits.md": "1eed30c041e803bbea19848ef852e9f25f1bce6e890f51327bcec74748696c0c",
-  "references/finish.md": "ca31874b57bd526a7f06345752a71cdea036d62a7b43b6061824d7429cd7a457",
+  "references/finish.md": "f523edf377b9f250daf91d3dd0e164780b28c5798051cf6af433a96c235b2e53",
   "scripts/setup.py": "26c40e5414d53b7fc18e9ef433b6cf873fe5f62c34c572d75a48710af6ef786a",
   "scripts/wallpaper.swift": "fa252261458955d42b223b4edb9c87589df67655ece00836d23ff2b23accba1d"
 }
